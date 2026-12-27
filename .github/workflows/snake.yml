@@ -1,0 +1,39 @@
+name: Generate Contribution Snake
+
+on:
+  # 每天 UTC 00:00（北京时间 08:00）自动更新一次贡献图贪吃蛇
+  schedule:
+    - cron: "0 0 * * *"
+
+  # 支持在 GitHub Actions 页面手动一键运行
+  workflow_dispatch:
+
+  # 推送到 main 分支时自动触发一次
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Generate Cobalt & Orange Snake SVGs
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?palette=github-light&color_snake=#EA580C&color_dots=#EEF2F7,#BFDBFE,#60A5FA,#2563EB,#1E3A8A
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#FB923C&color_dots=#161B22,#1E3A8A,#1D4ED8,#3B82F6,#93C5FD
+
+      - name: Push Snake SVGs to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
